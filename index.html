@@ -1,8 +1,7 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Sylva · TechSolution C.A. — Sistema Operativo Financiero y FP&amp;A Neo-Bento</title>
   <style>
     :root {
@@ -221,20 +220,22 @@
     .seg-group {
       background-color: var(--bg-pill-dark);
       border: 1px solid var(--border-subtle);
-      border-radius: 9999px;
+      border-radius: 18px;
       padding: 3px;
       display: inline-flex;
       flex-wrap: wrap;
+      max-width: 100%;
       gap: 2px;
     }
     .seg-pill {
       font-size: 12px;
       font-weight: 500;
       color: var(--text-muted);
-      padding: 5px 13px;
+      padding: 6px 13px;
       border-radius: 9999px;
       transition: all 0.15s ease;
       cursor: pointer;
+      white-space: nowrap;
     }
     .seg-pill:hover { color: var(--text-primary); }
     .seg-pill.active {
@@ -254,11 +255,8 @@
       border-right: 1px solid rgba(255, 255, 255, 0.07);
       transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1), transform 0.22s ease;
     }
-    #sylva-sidebar.collapsed { width: 64px; }
-    #sylva-sidebar.collapsed .sb-hide { display: none !important; }
-    #sylva-sidebar.collapsed .sb-item { justify-content: center; padding-left: 0; padding-right: 0; }
-    #sylva-sidebar.collapsed .sb-section-hdr {
-      text-align: center; font-size: 8.5px; letter-spacing: 0.04em; padding-left: 0; padding-right: 0;
+    .sb-footer-safe {
+      padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));
     }
     .sb-item {
       position: relative;
@@ -266,6 +264,7 @@
       align-items: center;
       justify-content: space-between;
       width: 100%;
+      min-height: 38px;
       padding: 8px 10px;
       border-radius: 10px;
       font-size: 12.5px;
@@ -276,23 +275,33 @@
     }
     .sb-item:hover { background-color: var(--bg-sidebar-hover); color: #F3F5F4; }
     .sb-item.active { background-color: var(--bg-nav-active); color: #F3F5F4; font-weight: 600; }
-    #sylva-sidebar.collapsed .sb-item[data-tip]:hover::after {
-      content: attr(data-tip);
-      position: absolute;
-      left: 68px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: #252727;
-      color: #F3F5F4;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 8px;
-      white-space: nowrap;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-      z-index: 90;
-      pointer-events: none;
+
+    /* El modo rail colapsado de 64px solo aplica en escritorio (>= 1024px) para no contaminar el drawer móvil */
+    @media (min-width: 1024px) {
+      #sylva-sidebar.collapsed { width: 64px; }
+      #sylva-sidebar.collapsed .sb-hide { display: none !important; }
+      #sylva-sidebar.collapsed .sb-item { justify-content: center; padding-left: 0; padding-right: 0; }
+      #sylva-sidebar.collapsed .sb-section-hdr {
+        text-align: center; font-size: 8.5px; letter-spacing: 0.04em; padding-left: 0; padding-right: 0;
+      }
+      #sylva-sidebar.collapsed .sb-item[data-tip]:hover::after {
+        content: attr(data-tip);
+        position: absolute;
+        left: 68px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: #252727;
+        color: #F3F5F4;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 8px;
+        white-space: nowrap;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+        z-index: 90;
+        pointer-events: none;
+      }
     }
 
     .kanban-col {
@@ -329,8 +338,9 @@
     .undo-toast {
       background-color: var(--toast-bg-inverted);
       color: #141513;
-      border-radius: 9999px;
-      padding: 8px 10px 8px 18px;
+      border-radius: 18px;
+      padding: 8px 10px 8px 16px;
+      bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
       border: 1px solid rgba(0, 0, 0, 0.08);
     }
@@ -374,14 +384,97 @@
     ::-webkit-scrollbar-track { background: transparent; }
 
     /* ===================================================================== */
-    /* RESPONSIVE IMPECABLE (MÓVIL 360px · TABLET · DESKTOP) + LIVE FEEDBACK */
+    /* RESPONSIVE INTEGRAL (320px MÓVIL · TABLET · DESKTOP) + TABLAS STICKY  */
     /* ===================================================================== */
     html, body {
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
+    }
+    body.drawer-open {
+      overflow: hidden;
+      touch-action: none;
+    }
+    /* Evitar expansión horizontal de celdas Grid/Flex con tablas o código */
+    .bento-card, .kpi-bento, .spotlight-card, .kanban-col, .deal-card, .sylva-view, main > section > * {
+      min-width: 0;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Contenedor de gráficos con barra horizontal sutil para indicar scroll en táctil */
+    .chart-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      padding-bottom: 4px;
+    }
+    .chart-scroll::-webkit-scrollbar { height: 4px; }
+    .chart-scroll::-webkit-scrollbar-thumb { background: rgba(190, 253, 73, 0.28); border-radius: 999px; }
+
+    /* Tablas financieras desplazables sin romper cifras + 1ra columna sticky */
+    .overflow-x-auto {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+    .sylva-th {
+      white-space: nowrap;
+    }
+    .sylva-td.tabular-nums,
+    .sylva-td.font-mono-code {
+      white-space: nowrap;
+    }
+    .table-sticky-col th:first-child,
+    .table-sticky-col td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background-color: #1C1816;
+      box-shadow: 1px 0 0 var(--border-subtle);
+    }
+    .table-sticky-col tr.sylva-row-tot td:first-child {
+      background-color: #2B2D1E;
+    }
+    .table-sticky-col tr.bg-white\/\[0\.03\] td:first-child {
+      background-color: #211D1B;
+    }
+    body.light-mode .table-sticky-col th:first-child,
+    body.light-mode .table-sticky-col td:first-child {
+      background-color: #FAF9F5;
+    }
+    body.light-mode .table-sticky-col tr.sylva-row-tot td:first-child {
+      background-color: #E3E7D8;
+    }
+    body.light-mode .table-sticky-col tr.bg-white\/\[0\.03\] td:first-child {
+      background-color: #F1F0EA;
+    }
+
+    /* Botones táctiles rápidos en tarjetas Kanban */
+    .kanban-step-btn {
+      min-width: 28px;
+      min-height: 28px;
+      padding: 0 7px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .kanban-step-btn:hover {
+      background: var(--accent-lime);
+      color: var(--text-on-lime);
+      border-color: var(--accent-lime);
+    }
+    body.light-mode .kanban-step-btn {
+      background: rgba(20, 21, 19, 0.06);
+      border-color: rgba(20, 21, 19, 0.14);
+      color: var(--text-primary);
+    }
 
     @keyframes liveFlashGlow {
       0%   { box-shadow: 0 0 0 0 rgba(190, 253, 73, 0.55); border-color: rgba(190, 253, 73, 0.85); }
@@ -400,58 +493,8 @@
       animation: spinIcon 0.9s linear infinite;
     }
 
-    /* Píldoras segmentadas deslizables en móvil sin romper layout */
-    @media (max-width: 639px) {
-      .page-title { font-size: 21px; }
-      .hero-kpi { font-size: 25px; }
-      .kpi-bento { padding: 14px 16px; }
-      .bento-card { border-radius: 14px; }
-      .seg-group {
-        max-width: 100%;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-      }
-      .seg-group::-webkit-scrollbar { display: none; }
-      .seg-pill {
-        white-space: nowrap;
-        flex-shrink: 0;
-        padding: 5px 11px;
-        font-size: 11.5px;
-      }
-      .sylva-th, .sylva-td {
-        padding: 9px 10px;
-        font-size: 11.5px;
-      }
-      .kanban-col {
-        min-height: 240px;
-      }
-    }
-
-    /* Utilidades responsivas adicionales compiladas localmente */
-    .min-w-\[520px\] { min-width: 520px; }
-    .min-w-\[460px\] { min-width: 460px; }
-    .max-h-\[90vh\] { max-height: 90vh; }
-    .w-\[92vw\] { width: 92vw; }
-    .flex-nowrap { flex-wrap: nowrap; }
-    .sm\:w-64 { width: 100%; }
-    .sm\:w-auto { width: 100%; }
-    .xs-hide { display: none; }
-    @media (min-width: 480px) {
-      .xs-hide { display: inline; }
-    }
-    @media (min-width: 640px) {
-      .sm\:w-64 { width: 16rem; }
-      .sm\:w-auto { width: auto; }
-      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .sm\:min-w-0 { min-width: 0; }
-      .sm\:hidden { display: none; }
-      .sm\:inline-flex { display: inline-flex; }
-    }
-
     /* ===================================================================== */
-    /* MOTOR UTILITARIO OFFLINE COMPILADO (345 CLASES AUDITADAS HTML + JS)   */
+    /* MOTOR UTILITARIO OFFLINE COMPILADO (BASE MOBILE-FIRST · 0 FALTANTES)  */
     /* ===================================================================== */
     .sr-only {
       position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -463,6 +506,8 @@
     }
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .whitespace-nowrap { white-space: nowrap; }
+    .whitespace-normal { white-space: normal; }
+    .break-words { overflow-wrap: anywhere; word-break: break-word; }
     .select-none { user-select: none; -webkit-user-select: none; }
     .pointer-events-none { pointer-events: none; }
     .cursor-pointer { cursor: pointer; }
@@ -498,6 +543,8 @@
     .inline-flex { display: inline-flex; }
     .grid { display: grid; }
     .hidden { display: none; }
+    .xs-hide { display: none; }
+    .xxs-hide { display: none; }
     .fixed { position: fixed; }
     .sticky { position: sticky; }
     .relative { position: relative; }
@@ -507,7 +554,9 @@
     .inset-x-1 { left: 0.25rem; right: 0.25rem; }
     .top-0 { top: 0; }
     .right-0 { right: 0; }
+    .right-2 { right: 0.5rem; }
     .right-2\.5 { right: 0.625rem; }
+    .right-3 { right: 0.75rem; }
     .bottom-5 { bottom: 1.25rem; }
     .bottom-\[24px\] { bottom: 24px; }
     .left-0 { left: 0; }
@@ -525,6 +574,7 @@
     .flex-1 { flex: 1 1 0%; }
     .flex-col { flex-direction: column; }
     .flex-wrap { flex-wrap: wrap; }
+    .flex-nowrap { flex-wrap: nowrap; }
     .shrink-0 { flex-shrink: 0; }
     .items-start { align-items: flex-start; }
     .items-center { align-items: center; }
@@ -545,6 +595,8 @@
     .gap-3 { gap: 0.75rem; }
     .gap-3\.5 { gap: 0.875rem; }
     .gap-4 { gap: 1rem; }
+    .gap-x-3 { column-gap: 0.75rem; }
+    .gap-y-0\.5 { row-gap: 0.125rem; }
 
     /* Space-Y */
     .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
@@ -559,16 +611,22 @@
     /* Dimensiones y Overflow */
     .w-1\.5 { width: 0.375rem; } .w-2 { width: 0.5rem; } .w-2\.5 { width: 0.625rem; }
     .w-3 { width: 0.75rem; } .w-3\.5 { width: 0.875rem; } .w-4 { width: 1rem; }
-    .w-7 { width: 1.75rem; } .w-8 { width: 2rem; } .w-9 { width: 2.25rem; }
+    .w-7 { width: 1.75rem; } .w-8 { width: 2rem; } .w-9 { width: 2.25rem; } .w-10 { width: 2.5rem; }
     .w-20 { width: 5rem; } .w-64 { width: 16rem; } .w-full { width: 100%; }
+    .w-\[92vw\] { width: 92vw; }
     .h-1\.5 { height: 0.375rem; } .h-2 { height: 0.5rem; } .h-2\.5 { height: 0.625rem; }
     .h-3 { height: 0.75rem; } .h-3\.5 { height: 0.875rem; } .h-4 { height: 1rem; }
-    .h-7 { height: 1.75rem; } .h-8 { height: 2rem; } .h-9 { height: 2.25rem; }
+    .h-7 { height: 1.75rem; } .h-8 { height: 2rem; } .h-9 { height: 2.25rem; } .h-10 { height: 2.5rem; }
     .h-14 { height: 3.5rem; } .h-\[20px\] { height: 20px; } .h-\[140px\] { height: 140px; }
-    .h-\[156px\] { height: 156px; } .h-full { height: 100%; } .h-screen { height: 100vh; }
-    .min-h-screen { min-height: 100vh; }
+    .h-\[156px\] { height: 156px; } .h-full { height: 100%; }
+    .h-screen { height: 100vh; height: 100dvh; }
+    .min-h-screen { min-height: 100vh; min-height: 100dvh; }
     .min-w-0 { min-width: 0; }
-    .min-w-\[240px\] { min-width: 240px; }
+    .min-w-\[240px\] { min-width: 0; }
+    .min-w-\[460px\] { min-width: 460px; }
+    .min-w-\[520px\] { min-width: 520px; }
+    .min-w-\[560px\] { min-width: 560px; }
+    .max-w-full { max-width: 100%; }
     .max-w-md { max-width: 28rem; }
     .max-w-lg { max-width: 32rem; }
     .max-w-xl { max-width: 36rem; }
@@ -577,10 +635,10 @@
     .max-w-\[72px\] { max-width: 72px; }
     .max-w-\[1440px\] { max-width: 1440px; }
     .max-h-\[420px\] { max-height: 420px; }
-    .max-h-\[92vh\] { max-height: 92vh; }
+    .max-h-\[90vh\] { max-height: 90vh; max-height: 90dvh; }
+    .max-h-\[92vh\] { max-height: 92vh; max-height: 92dvh; }
     .overflow-hidden { overflow: hidden; }
-    .overflow-x-auto { overflow-x: auto; }
-    .overflow-y-auto { overflow-y: auto; }
+    .overflow-y-auto { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 
     /* Padding y Margin */
     .p-0\.5 { padding: 0.125rem; } .p-1 { padding: 0.25rem; } .p-1\.5 { padding: 0.375rem; }
@@ -603,10 +661,11 @@
     .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
     .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
     .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
-    .pt-2 { padding-top: 0.5rem; } .pt-3 { padding-top: 0.75rem; }
-    .pb-1 { padding-bottom: 0.25rem; } .pb-2 { padding-bottom: 0.5rem; } .pb-3 { padding-bottom: 0.75rem; }
-    .pl-8 { padding-left: 2rem; }
-    .pr-1 { padding-right: 0.25rem; } .pr-2 { padding-right: 0.5rem; } .pr-12 { padding-right: 3rem; }
+    .pt-2 { padding-top: 0.5rem; } .pt-2\.5 { padding-top: 0.625rem; } .pt-3 { padding-top: 0.75rem; }
+    .pb-1 { padding-bottom: 0.25rem; } .pb-2 { padding-bottom: 0.5rem; } .pb-2\.5 { padding-bottom: 0.625rem; } .pb-3 { padding-bottom: 0.75rem; }
+    .pl-1 { padding-left: 0.25rem; } .pl-1\.5 { padding-left: 0.375rem; } .pl-2 { padding-left: 0.5rem; } .pl-2\.5 { padding-left: 0.625rem; } .pl-8 { padding-left: 2rem; }
+    .pr-1 { padding-right: 0.25rem; } .pr-1\.5 { padding-right: 0.375rem; } .pr-2 { padding-right: 0.5rem; } .pr-2\.5 { padding-right: 0.625rem; } .pr-8 { padding-right: 2rem; } .pr-9 { padding-right: 2.25rem; } .pr-12 { padding-right: 3rem; }
+    .mx-3 { margin-left: 0.75rem; margin-right: 0.75rem; }
     .mx-4 { margin-left: 1rem; margin-right: 1rem; } .mx-auto { margin-left: auto; margin-right: auto; }
     .mt-0\.5 { margin-top: 0.125rem; } .mt-1 { margin-top: 0.25rem; } .mt-1\.5 { margin-top: 0.375rem; }
     .mt-2 { margin-top: 0.5rem; } .mt-2\.5 { margin-top: 0.625rem; } .mt-3 { margin-top: 0.75rem; }
@@ -616,6 +675,8 @@
     .mb-3\.5 { margin-bottom: 0.875rem; } .mb-4 { margin-bottom: 1rem; } .mb-5 { margin-bottom: 1.25rem; } .mb-6 { margin-bottom: 1.5rem; }
     .ml-1\.5 { margin-left: 0.375rem; } .ml-3 { margin-left: 0.75rem; }
     .mr-1\.5 { margin-right: 0.375rem; } .mr-2 { margin-right: 0.5rem; }
+    .\!px-2 { padding-left: 0.5rem !important; padding-right: 0.5rem !important; }
+    .\!px-2\.5 { padding-left: 0.625rem !important; padding-right: 0.625rem !important; }
     .\!px-3 { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
     .\!py-1 { padding-top: 0.25rem !important; padding-bottom: 0.25rem !important; }
     .\!py-1\.5 { padding-top: 0.375rem !important; padding-bottom: 0.375rem !important; }
@@ -678,6 +739,7 @@
     .bg-\[\#334251\]\/80 { background-color: rgba(51, 66, 81, 0.80); }
     .bg-\[\#3A3E25\] { background-color: #3A3E25; }
     .bg-\[\#3A3E25\]\/35 { background-color: rgba(58, 62, 37, 0.35); }
+    .bg-\[\#3A3E25\]\/60 { background-color: rgba(58, 62, 37, 0.60); }
     .bg-\[\#3A3E25\]\/70 { background-color: rgba(58, 62, 37, 0.70); }
     .bg-\[\#3A3E25\]\/80 { background-color: rgba(58, 62, 37, 0.80); }
     .bg-\[\#4D3633\] { background-color: #4D3633; }
@@ -706,6 +768,7 @@
     .border-t { border-top-width: 1px; }
     .border-t-2 { border-top-width: 2px; }
     .border-b { border-bottom-width: 1px; }
+    .border-l { border-left-width: 1px; }
     .border-dashed { border-style: dashed; }
     .border-collapse { border-collapse: collapse; }
     .border-white\/10 { border-color: rgba(255, 255, 255, 0.10); }
@@ -743,6 +806,7 @@
 
     /* Estados Hover y Group-Hover */
     .hover\:text-white:hover { color: #FFFFFF; }
+    .hover\:text-\[\#BEFD49\]:hover { color: #BEFD49; }
     .hover\:underline:hover { text-decoration: underline; }
     .hover\:bg-white\/5:hover { background-color: rgba(255, 255, 255, 0.05); }
     .hover\:bg-white\/15:hover { background-color: rgba(255, 255, 255, 0.15); }
@@ -752,26 +816,63 @@
     .group:hover .group-hover\:opacity-100 { opacity: 1; }
     .group:hover .group-hover\:brightness-110 { filter: brightness(1.1); }
 
-    /* Breakpoints Responsivos (sm: 640px, md: 768px, lg: 1024px, xl: 1280px) */
+    /* ===================================================================== */
+    /* BREAKPOINTS MOBILE-FIRST EN CASCADA ESTRICTA (DESPUÉS DE LAS BASES)   */
+    /* ===================================================================== */
+    @media (min-width: 380px) {
+      .xxs-hide { display: inline; }
+    }
+    @media (min-width: 480px) {
+      .xs-hide { display: inline; }
+    }
     @media (min-width: 640px) {
+      .sm\:hidden { display: none; }
       .sm\:block { display: block; }
       .sm\:inline { display: inline; }
+      .sm\:inline-flex { display: inline-flex; }
       .sm\:flex-row { flex-direction: row; }
+      .sm\:flex-nowrap { flex-wrap: nowrap; }
+      .sm\:flex-1 { flex: 1 1 0%; }
+      .sm\:flex-initial { flex: 0 1 auto; }
       .sm\:items-center { align-items: center; }
       .sm\:items-end { align-items: flex-end; }
+      .sm\:justify-end { justify-content: flex-end; }
       .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:col-span-2 { grid-column: span 2 / span 2; }
+      .sm\:w-64 { width: 16rem; }
+      .sm\:w-auto { width: auto; }
+      .sm\:min-w-0 { min-width: 0; }
+      .sm\:p-4 { padding: 1rem; }
+      .sm\:p-6 { padding: 1.5rem; }
+      .sm\:pl-2\.5 { padding-left: 0.625rem; }
+      .sm\:pr-2 { padding-right: 0.5rem; }
+      .sm\:pr-2\.5 { padding-right: 0.625rem; }
+      .sm\:mx-4 { margin-left: 1rem; margin-right: 1rem; }
+      .sm\:px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+      .sm\:px-4 { padding-left: 1rem; padding-right: 1rem; }
+      .sm\:py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+      .sm\:\!px-3\.5 { padding-left: 0.875rem !important; padding-right: 0.875rem !important; }
+      .sm\:gap-1\.5 { gap: 0.375rem; }
+      .sm\:gap-2 { gap: 0.5rem; }
       .sm\:gap-3 { gap: 0.75rem; }
+      .sm\:text-\[11\.5px\] { font-size: 11.5px; }
+      .sm\:text-\[12\.5px\] { font-size: 12.5px; }
+      .sm\:rounded-full { border-radius: 9999px; }
     }
     @media (min-width: 768px) {
+      .md\:hidden { display: none; }
       .md\:inline-flex { display: inline-flex; }
       .md\:flex-row { flex-direction: row; }
       .md\:items-end { align-items: flex-end; }
+      .md\:min-w-0 { min-width: 0; }
       .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (min-width: 1024px) {
       .lg\:hidden { display: none; }
+      .lg\:inline { display: inline; }
       .lg\:inline-flex { display: inline-flex; }
       .lg\:sticky { position: sticky; }
       .lg\:translate-x-0 { transform: translateX(0); }
@@ -788,6 +889,86 @@
     }
     @media (min-width: 1280px) {
       .xl\:block { display: block; }
+    }
+
+    /* ===================================================================== */
+    /* REFINAMIENTOS ERGONÓMICOS TÁCTILES, ANTI-ZOOM iOS Y MÓVIL/TABLET      */
+    /* ===================================================================== */
+    @media (max-width: 1023px) {
+      #sylva-sidebar {
+        width: min(276px, 85vw);
+        box-shadow: 16px 0 40px rgba(0, 0, 0, 0.55);
+      }
+      /* En móvil y tablet (<1024px), los grupos de pestañas se deslizan en 1 fila sin deformarse en óvalos */
+      .seg-group {
+        display: flex;
+        max-width: 100%;
+        width: fit-content;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        border-radius: 9999px;
+      }
+      .seg-group::-webkit-scrollbar { display: none; }
+      .seg-pill {
+        flex-shrink: 0;
+      }
+    }
+
+    /* Prevenir auto-zoom de Safari iOS al tocar inputs/selects (<16px) y ampliar áreas táctiles */
+    @media (max-width: 767px), (hover: none) and (pointer: coarse) {
+      input:not([type="checkbox"]):not([type="range"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+      #global-year-selector {
+        font-size: 15px !important;
+      }
+      @supports (-webkit-touch-callout: none) {
+        #global-year-selector {
+          font-size: 16px !important;
+        }
+      }
+      .kanban-step-btn {
+        min-width: 34px;
+        min-height: 34px;
+        padding: 0 9px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .page-title { font-size: 20px; }
+      .hero-kpi { font-size: 24px; }
+      .kpi-bento { padding: 14px 15px; }
+      .bento-card { border-radius: 14px; }
+      .bento-card.p-5, .spotlight-card.p-5 { padding: 14px; }
+      .seg-pill {
+        padding: 6px 11px;
+        font-size: 11.5px;
+      }
+      .sylva-th, .sylva-td {
+        padding: 8px 10px;
+        font-size: 11.5px;
+      }
+      .table-sticky-col th:first-child,
+      .table-sticky-col td:first-child {
+        max-width: 175px;
+        white-space: normal;
+        line-height: 1.25;
+      }
+      .kanban-col {
+        min-height: 200px;
+      }
+      #ov-bs-pill, #st-bs-badge, #st-pnl-opt-badge, #pl-forecast-badge {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.35;
+        border-radius: 12px;
+      }
     }
   </style>
 </head>
@@ -808,7 +989,7 @@
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-8 h-8 rounded-full bg-[#252727] border border-white/15 flex items-center justify-center shrink-0 shadow-inner">
           <svg class="w-4 h-4 text-[#BEFD49]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c4.97 0 9 4.03 9 9 0 4.97-4.03 9-9 9s-9-4.03-9-9c0-2.6.99-4.96 2.63-6.73L12 12V3z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c4.97 0 9 4.03 9 9 0 4.97-4.03 9-9 9s-9-4.03-9-9c0-2.6.99-4.96 2.63-6.73L12 12V3z"></path>
           </svg>
         </div>
         <div class="sb-hide flex items-center gap-1.5 truncate">
@@ -816,7 +997,7 @@
           <span class="font-mono-code text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/10 text-[#9CA39F]">FP&amp;A</span>
         </div>
       </div>
-      <button onclick="toggleMobileDrawer(false)" class="lg:hidden text-[#9CA39F] hover:text-white p-1">✕</button>
+      <button onclick="toggleMobileDrawer(false)" class="lg:hidden w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#9CA39F] hover:text-white hover:bg-white/5 shrink-0" aria-label="Cerrar menú">✕</button>
     </div>
 
     <!-- Navegación Desplazable -->
@@ -890,7 +1071,7 @@
     </div>
 
     <!-- Pie de Barra Lateral: Ajustes (Sheets en Vivo), Ayuda, Modo Oscuro y Perfil -->
-    <div class="p-2.5 border-t border-white/[0.07] space-y-1">
+    <div class="p-2.5 sb-footer-safe border-t border-white/[0.07] space-y-1">
       <button onclick="openSheetsModal()" data-tip="Sheets en Vivo · Ajustes" class="sb-item">
         <div class="flex items-center gap-2.5">
           <span class="w-4 text-center text-[13px]">⚙</span>
@@ -936,23 +1117,22 @@
   <div class="relative z-10 flex-1 flex flex-col min-w-0">
 
     <!-- BARRA SUPERIOR FIJA (RESPONSIVE MÓVIL / TABLET / DESKTOP) -->
-    <header class="sticky top-0 z-30 border-b"
-            style="background: color-mix(in srgb, var(--bg-canvas) 86%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-color: var(--border-subtle);">
+    <header class="sticky top-0 z-30 border-b" style="background: color-mix(in srgb, var(--bg-canvas) 86%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-color: var(--border-subtle);">
       <div class="h-14 px-3 sm:px-4 lg:px-7 flex items-center justify-between gap-2">
         <!-- Izquierda: Botón menú móvil / colapsar + Ruta contextual -->
-        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-          <button onclick="toggleMobileDrawer(true)" class="lg:hidden p-1.5 rounded-lg text-[#9CA39F] hover:text-white hover:bg-white/5 shrink-0" aria-label="Menú">☰</button>
-          <button onclick="toggleSidebarCollapse()" class="hidden lg:inline-flex p-1.5 rounded-lg text-[#9CA39F] hover:text-white hover:bg-white/5 transition shrink-0" title="Colapsar / expandir barra lateral">
+        <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 sm:flex-initial">
+          <button onclick="toggleMobileDrawer(true)" class="lg:hidden w-10 h-10 inline-flex items-center justify-center rounded-lg text-[#9CA39F] hover:text-white hover:bg-white/5 shrink-0" aria-label="Menú">☰</button>
+          <button onclick="toggleSidebarCollapse()" class="hidden lg:inline-flex w-9 h-9 items-center justify-center rounded-lg text-[#9CA39F] hover:text-white hover:bg-white/5 transition shrink-0" title="Colapsar / expandir barra lateral">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/>
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="9" y1="4" x2="9" y2="20"></line>
             </svg>
           </button>
 
-          <div class="flex items-center gap-1.5 sm:gap-2 text-[12px] sm:text-[12.5px] min-w-0 truncate">
+          <div class="flex items-center gap-1.5 sm:gap-2 text-[12px] sm:text-[12.5px] min-w-0">
             <span id="top-space-dot" class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#F38673;"></span>
             <span id="top-space-name" class="hidden sm:inline font-medium text-[#9CA39F] truncate">TechSolution Matriz</span>
-            <span class="hidden sm:inline text-[#9CA39F]/50">/</span>
-            <span id="top-view-name" class="font-semibold truncate" style="color: var(--text-primary);">Resumen</span>
+            <span class="hidden sm:inline text-[#9CA39F]/50 shrink-0">/</span>
+            <span id="top-view-name" class="font-semibold truncate min-w-0" style="color: var(--text-primary);">Resumen</span>
           </div>
         </div>
 
@@ -960,45 +1140,32 @@
         <div class="flex-1 max-w-md hidden sm:block">
           <div class="relative flex items-center">
             <span class="absolute left-3 text-xs text-[#9CA39F]">⌕</span>
-            <input id="global-search" type="text" placeholder="Buscar movimientos, empresas, notas..."
-                   class="w-full pl-8 pr-12 py-1.5 text-[12.5px] rounded-full focus:outline-none transition"
-                   style="background-color: var(--bg-pill-dark); color: var(--text-primary); border: 1px solid var(--border-card);" />
-            <kbd onclick="document.getElementById('global-search').focus()"
-                 class="absolute right-2.5 font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-white/[0.07] text-[#9CA39F] cursor-pointer">⌘K</kbd>
+            <input id="global-search" type="text" placeholder="Buscar movimientos, empresas, notas..." class="w-full pl-8 pr-12 py-1.5 text-[12.5px] rounded-full focus:outline-none transition" style="background-color: var(--bg-pill-dark); color: var(--text-primary); border: 1px solid var(--border-card);">
+            <kbd onclick="document.getElementById('global-search').focus()" class="absolute right-2.5 font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-white/[0.07] text-[#9CA39F] cursor-pointer">⌘K</kbd>
           </div>
         </div>
 
         <!-- Derecha: Buscador móvil, Selector Año, Control En Vivo + Refresh 1-clic y Acciones -->
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button onclick="toggleMobileSearch()" class="sm:hidden p-1.5 rounded-full text-xs"
-                  style="background-color: var(--bg-pill-dark); border: 1px solid var(--border-card); color: var(--text-secondary);"
-                  title="Buscar">⌕</button>
+        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+          <button onclick="toggleMobileSearch()" class="sm:hidden w-9 h-9 inline-flex items-center justify-center rounded-full text-xs shrink-0" style="background-color: var(--bg-pill-dark); border: 1px solid var(--border-card); color: var(--text-secondary);" title="Buscar" aria-label="Buscar">⌕</button>
 
-          <label class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-[11.5px]"
-                 style="background-color: var(--bg-pill-dark); border: 1px solid var(--border-card); color: var(--text-muted);"
-                 title="Ejercicio fiscal activo">
+          <label class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-full text-[11px] sm:text-[11.5px]" style="background-color: var(--bg-pill-dark); border: 1px solid var(--border-card); color: var(--text-muted);" title="Ejercicio fiscal activo">
             <span class="xs-hide">Año</span>
-            <select id="global-year-selector" onchange="setActiveYear(this.value)"
-                    class="bg-transparent font-mono-code font-semibold focus:outline-none cursor-pointer"
-                    style="color: var(--text-primary);"></select>
+            <select id="global-year-selector" onchange="setActiveYear(this.value)" class="bg-transparent font-mono-code font-semibold focus:outline-none cursor-pointer" style="color: var(--text-primary);"></select>
           </label>
 
           <!-- Píldora En Vivo + Botón de Refresco Inmediato -->
-          <div id="top-live-pill" class="inline-flex items-center rounded-full transition"
-               style="background-color: var(--bg-pill-dark); border: 1px solid var(--border-card);">
-            <button onclick="openSheetsModal()" class="inline-flex items-center gap-1.5 py-1.5 pl-2.5 pr-2 text-[11px] sm:text-[11.5px]"
-                    title="Configurar o compartir conexión en vivo con Google Sheets">
+          <div id="top-live-pill" class="inline-flex items-center rounded-full transition" style="background-color: var(--bg-pill-dark); border: 1px solid var(--border-card);">
+            <button onclick="openSheetsModal()" class="inline-flex items-center gap-1 sm:gap-1.5 py-1.5 pl-2 sm:pl-2.5 pr-1.5 sm:pr-2 text-[11px] sm:text-[11.5px]" title="Configurar o compartir conexión en vivo con Google Sheets">
               <span id="top-live-led" class="w-2 h-2 rounded-full bg-[#F6BD60] shrink-0"></span>
               <span id="top-live-label" class="font-mono-code whitespace-nowrap">Demo</span>
             </button>
-            <button id="top-sync-now-btn" onclick="triggerManualRefresh(event)"
-                    class="py-1.5 pr-2.5 pl-1 text-[11.5px] text-[#9CA39F] hover:text-[#BEFD49] border-l border-white/10 transition"
-                    title="Actualizar ahora desde Google Sheets">
+            <button id="top-sync-now-btn" onclick="triggerManualRefresh(event)" class="py-1.5 pr-2 sm:pr-2.5 pl-1.5 text-[12px] text-[#9CA39F] hover:text-[#BEFD49] border-l border-white/10 transition" title="Actualizar ahora desde Google Sheets" aria-label="Sincronizar ahora">
               <span id="top-sync-icon">↻</span>
             </button>
           </div>
 
-          <div id="topbar-contextual-actions" class="flex items-center gap-1.5 sm:gap-2"></div>
+          <div id="topbar-contextual-actions" class="flex items-center gap-1 sm:gap-2"></div>
         </div>
       </div>
 
@@ -1006,22 +1173,20 @@
       <div id="mobile-search-bar" class="hidden sm:hidden px-3 pb-2.5">
         <div class="relative flex items-center">
           <span class="absolute left-3 text-xs text-[#9CA39F]">⌕</span>
-          <input id="mobile-global-search" type="text" placeholder="Buscar movimientos, empresas, notas..."
-                 class="w-full pl-8 pr-8 py-1.5 text-[12.5px] rounded-full focus:outline-none"
-                 style="background-color: var(--bg-pill-dark); color: var(--text-primary); border: 1px solid var(--border-card);" />
-          <button onclick="toggleMobileSearch(false)" class="absolute right-3 text-xs text-[#9CA39F]">✕</button>
+          <input id="mobile-global-search" type="text" placeholder="Buscar movimientos, empresas, notas..." class="w-full pl-8 pr-9 py-2 text-[12.5px] rounded-full focus:outline-none" style="background-color: var(--bg-pill-dark); color: var(--text-primary); border: 1px solid var(--border-card);">
+          <button onclick="toggleMobileSearch(false)" class="absolute right-2 w-7 h-7 inline-flex items-center justify-center rounded-full text-xs text-[#9CA39F] hover:text-white" aria-label="Cerrar búsqueda">✕</button>
         </div>
       </div>
     </header>
 
     <!-- Banner de Error de Sincronización -->
-    <div id="sync-error-bar" class="hidden mx-4 lg:mx-7 mt-3 px-4 py-2.5 rounded-xl bg-[#4D3633] border border-[#F38673]/40 text-[#F3F5F4] text-xs flex items-center justify-between gap-3">
+    <div id="sync-error-bar" class="hidden mx-3 sm:mx-4 lg:mx-7 mt-3 px-4 py-2.5 rounded-xl bg-[#4D3633] border border-[#F38673]/40 text-[#F3F5F4] text-xs flex items-center justify-between gap-3">
       <div id="sync-error-msg"></div>
       <button onclick="document.getElementById('sync-error-bar').classList.add('hidden')" class="text-[#F38673] font-semibold hover:underline shrink-0">Cerrar</button>
     </div>
 
     <!-- CONTENIDO PRINCIPAL -->
-    <main class="flex-1 px-4 lg:px-7 py-6 max-w-[1440px] w-full mx-auto">
+    <main class="flex-1 px-3 sm:px-4 lg:px-7 py-4 sm:py-6 max-w-[1440px] w-full mx-auto min-w-0">
 
       <!-- ================================================================= -->
       <!-- VISTA 1: RESUMEN (TABLERO EJECUTIVO NEO-BENTO)                    -->
@@ -1101,8 +1266,8 @@
             </div>
           </div>
 
-          <div class="pt-2 pb-1 px-1 overflow-x-auto no-scrollbar">
-            <div class="relative min-w-[520px] sm:min-w-0">
+          <div class="pt-2 pb-1 px-1 chart-scroll">
+            <div class="relative min-w-[560px] md:min-w-0">
               <!-- Línea Horizontal Punteada de Meta alineada al área de barras de 140px -->
               <div class="absolute inset-x-0 bottom-[24px] h-[140px] pointer-events-none z-20">
                 <div id="ov-target-line" class="absolute left-0 right-0 border-t border-dashed border-white/30 flex justify-end pr-2" style="bottom: 65%;">
@@ -1111,6 +1276,10 @@
               </div>
               <div id="ov-bars-grid" class="relative z-10 grid grid-cols-12 gap-2 sm:gap-3"></div>
             </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t flex flex-wrap items-center justify-between gap-2 text-[11.5px]" style="border-color: var(--border-subtle);">
+            <div id="ov-focus-detail" class="font-mono-code tabular-nums" style="color: var(--text-secondary);"></div>
+            <span class="md:hidden text-[10.5px]" style="color: var(--text-muted);">↔ Desliza o toca un mes</span>
           </div>
         </div>
 
@@ -1176,8 +1345,8 @@
       <!-- VISTA 2: FLUJO (KANBAN DUAL + TODOS + FLUJO DE CAJA Y PROYECCIÓN) -->
       <!-- ================================================================= -->
       <section id="view-pipeline" class="sylva-view hidden animate-view space-y-5">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
-          <div>
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 min-w-0">
+          <div class="min-w-0">
             <h1 class="page-title">Flujo y Control</h1>
             <p id="pl-summary-line" class="text-[12.5px] mt-1 tabular-nums" style="color: var(--text-muted);"></p>
           </div>
@@ -1201,10 +1370,7 @@
         <!-- Barra de Filtros y Conmutador de Dimensión (Auditoría vs Tesorería) -->
         <div class="bento-card p-3.5 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
-            <input id="pl-filter-input" type="text" placeholder="Filtrar movimientos o empresas..."
-                   oninput="renderPipelineView()"
-                   class="px-3.5 py-1.5 text-[12.5px] rounded-full w-full sm:w-64 focus:outline-none"
-                   style="background-color: var(--bg-pill-dark); color: var(--text-primary); border: 1px solid var(--border-card);" />
+            <input id="pl-filter-input" type="text" placeholder="Filtrar movimientos o empresas..." oninput="renderPipelineView()" class="px-3.5 py-1.5 text-[12.5px] rounded-full w-full sm:w-64 focus:outline-none" style="background-color: var(--bg-pill-dark); color: var(--text-primary); border: 1px solid var(--border-card);">
             <!-- Selector de Dimensión del Kanban -->
             <div class="seg-group" id="pl-dim-group">
               <button onclick="setPipelineDimension('audit')" data-pldim="audit" class="seg-pill active">Conciliación / Auditoría</button>
@@ -1213,13 +1379,14 @@
             <!-- Filtros circulares dinámicos por centro de costo -->
             <div id="pl-owner-pills" class="flex items-center gap-1.5 flex-wrap"></div>
           </div>
-          <div class="text-[11px] hidden xl:block" style="color: var(--text-muted);">
-            Arrastra una tarjeta o presiona <kbd class="font-mono-code px-1.5 py-0.5 rounded bg-white/10">←</kbd> / <kbd class="font-mono-code px-1.5 py-0.5 rounded bg-white/10">→</kbd>
+          <div class="text-[11px]" style="color: var(--text-muted);">
+            <span class="xl:block hidden">Arrastra o usa <kbd class="font-mono-code px-1.5 py-0.5 rounded bg-white/10">←</kbd> <kbd class="font-mono-code px-1.5 py-0.5 rounded bg-white/10">→</kbd></span>
+            <span class="lg:hidden">Toca <strong>← / →</strong> en una tarjeta para moverla de etapa</span>
           </div>
         </div>
 
         <!-- Subvista A: Tablero Kanban Dinámico (3 Columnas por Dimensión Activa) -->
-        <div id="pl-subview-board" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+        <div id="pl-subview-board" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
 
         <!-- Subvista B: Tabla de Todos los Movimientos con Dimensiones Separadas -->
         <div id="pl-subview-all" class="hidden bento-card overflow-hidden">
@@ -1256,7 +1423,7 @@
                 <button onclick="setStatementsSubview('pnl'); switchView('quotes');" class="btn-ghost-pill !py-1 !px-3">Ver EERR completo en Estados Fin. →</button>
               </div>
             </div>
-            <div id="pl-cashflow-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+            <div id="pl-cashflow-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
           </div>
 
           <div class="bento-card overflow-hidden">
@@ -1265,7 +1432,7 @@
               <span class="font-mono-code text-[11px]" style="color: var(--text-muted);">Consolidado Empresa · Conciliado con Balance</span>
             </div>
             <div class="overflow-x-auto">
-              <table class="w-full border-collapse">
+              <table class="w-full border-collapse table-sticky-col">
                 <thead>
                   <tr>
                     <th class="sylva-th">Mes</th>
@@ -1301,7 +1468,7 @@
         </div>
 
         <!-- 2 Grupos de Píldoras Segmentadas: métrica x agrupación -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 max-w-full min-w-0">
           <div class="seg-group" id="rep-measure-group">
             <button onclick="setReportParam('measure','revenue')" data-val="revenue" class="seg-pill active">Ingresos</button>
             <button onclick="setReportParam('measure','cogs')" data-val="cogs" class="seg-pill">COGS</button>
@@ -1325,8 +1492,7 @@
         </div>
 
         <!-- Vista previa de URL compartible -->
-        <div class="px-3.5 py-2 rounded-xl text-[11.5px] font-mono-code flex items-center justify-between gap-2"
-             style="background-color: var(--bg-pill-dark); border: 1px solid var(--border-subtle); color: var(--text-muted);">
+        <div class="px-3.5 py-2 rounded-xl text-[11.5px] font-mono-code flex items-center justify-between gap-2" style="background-color: var(--bg-pill-dark); border: 1px solid var(--border-subtle); color: var(--text-muted);">
           <span id="rep-url-preview" class="truncate"></span>
           <span class="text-[#BEFD49] shrink-0">URL sincronizada</span>
         </div>
@@ -1344,8 +1510,12 @@
             <div class="text-[11.5px]" style="color: var(--text-muted);">Haz clic en cualquier barra para fijar el segmento focal</div>
           </div>
 
-          <div class="overflow-x-auto no-scrollbar">
-            <div id="rep-bars-container" class="min-w-[460px] sm:min-w-0 pt-3 pb-2 flex items-end gap-2 sm:gap-3 border-b" style="border-color: var(--border-subtle);"></div>
+          <div class="chart-scroll">
+            <div id="rep-bars-container" class="min-w-[520px] md:min-w-0 pt-3 pb-2 flex items-end gap-2 sm:gap-3 border-b" style="border-color: var(--border-subtle);"></div>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+            <div id="rep-focus-detail" class="font-mono-code tabular-nums" style="color: var(--text-secondary);"></div>
+            <span class="md:hidden text-[10.5px]" style="color: var(--text-muted);">↔ Desliza o toca una barra</span>
           </div>
         </div>
 
@@ -1374,9 +1544,7 @@
             <h1 class="page-title">Contrapartes y Empresas</h1>
             <p class="text-[12.5px] mt-1" style="color: var(--text-muted);">Explorador Maestro-Detalle de clientes B2B, proveedores cloud y entes</p>
           </div>
-          <input id="cp-filter-box" type="text" placeholder="Buscar empresa..." oninput="renderContactsView()"
-                 class="px-3.5 py-1.5 text-[12.5px] rounded-full w-full sm:w-64 focus:outline-none"
-                 style="background-color: var(--bg-pill-dark); color: var(--text-primary); border: 1px solid var(--border-card);" />
+          <input id="cp-filter-box" type="text" placeholder="Buscar empresa..." oninput="renderContactsView()" class="px-3.5 py-1.5 text-[12.5px] rounded-full w-full sm:w-64 focus:outline-none" style="background-color: var(--bg-pill-dark); color: var(--text-primary); border: 1px solid var(--border-card);">
         </div>
 
         <div id="cp-dossier-box" class="hidden spotlight-card p-5 space-y-4"></div>
@@ -1415,12 +1583,9 @@
               <h2 class="card-title">Pendientes operativos</h2>
               <span id="act-pending-label" class="font-mono-code text-[11px] text-[#BEFD49]"></span>
             </div>
-            <div class="flex gap-2">
-              <input id="new-task-input" type="text" placeholder="Agregar seguimiento o revisión de auditoría..."
-                     onkeydown="if(event.key==='Enter') addNewTask()"
-                     class="flex-1 px-3.5 py-1.5 text-[12.5px] rounded-full focus:outline-none"
-                     style="background-color: var(--bg-pill-dark); color: var(--text-primary); border: 1px solid var(--border-card);" />
-              <button onclick="addNewTask()" class="btn-lime">+ Agregar</button>
+            <div class="flex gap-2 min-w-0">
+              <input id="new-task-input" type="text" placeholder="Agregar seguimiento o revisión..." onkeydown="if(event.key==='Enter') addNewTask()" class="flex-1 min-w-0 px-3.5 py-2 text-[12.5px] rounded-full focus:outline-none" style="background-color: var(--bg-pill-dark); color: var(--text-primary); border: 1px solid var(--border-card);">
+              <button onclick="addNewTask()" class="btn-lime shrink-0 whitespace-nowrap">+ Agregar</button>
             </div>
             <div id="act-full-list" class="space-y-2"></div>
           </div>
@@ -1444,7 +1609,7 @@
             </div>
             <p class="text-[12.5px] mt-1" style="color: var(--text-muted);">Estado de Resultados completo (P&amp;L), Balance General en Partida Doble, Flujo de Caja conciliado y Ratios FP&amp;A</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-2.5 max-w-full min-w-0">
             <div class="seg-group" id="st-subview-group">
               <button onclick="setStatementsSubview('pnl')" data-stsub="pnl" class="seg-pill active">Estado de Resultados</button>
               <button onclick="setStatementsSubview('balance')" data-stsub="balance" class="seg-pill">Balance General</button>
@@ -1461,7 +1626,7 @@
 
         <!-- SUBVISTA 1 (PRINCIPAL): ESTADO DE RESULTADOS COMPLETO (P&L) -->
         <div id="st-subview-pnl" class="space-y-4">
-          <div id="st-pnl-summary-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          <div id="st-pnl-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
           <div class="bento-card overflow-hidden">
             <div class="px-5 py-4 border-b flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-subtle);">
@@ -1472,7 +1637,7 @@
               <span id="st-pnl-opt-badge" class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[#3A3E25] text-[#BEFD49]">Escenario Optimista</span>
             </div>
             <div class="overflow-x-auto">
-              <table class="w-full border-collapse">
+              <table class="w-full border-collapse table-sticky-col">
                 <thead>
                   <tr>
                     <th class="sylva-th">Línea del Estado de Resultados</th>
@@ -1498,7 +1663,7 @@
             <div class="bento-card overflow-hidden">
               <div class="px-5 py-3.5 border-b font-semibold text-[13.5px]" style="border-color: var(--border-subtle);">Activos</div>
               <div class="overflow-x-auto">
-                <table class="w-full border-collapse">
+                <table class="w-full border-collapse table-sticky-col">
                   <thead>
                     <tr>
                       <th class="sylva-th">Cuenta</th>
@@ -1515,7 +1680,7 @@
             <div class="bento-card overflow-hidden">
               <div class="px-5 py-3.5 border-b font-semibold text-[13.5px]" style="border-color: var(--border-subtle);">Pasivo y Patrimonio</div>
               <div class="overflow-x-auto">
-                <table class="w-full border-collapse">
+                <table class="w-full border-collapse table-sticky-col">
                   <thead>
                     <tr>
                       <th class="sylva-th">Cuenta</th>
@@ -1533,7 +1698,7 @@
 
         <!-- SUBVISTA 3: RATIOS FINANCIEROS Y MODELO DE PUNTO DE EQUILIBRIO FP&A -->
         <div id="st-subview-ratios" class="hidden space-y-4">
-          <div id="st-ratios-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <div id="st-ratios-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
           <div id="st-breakeven-panel" class="bento-card p-5 space-y-4"></div>
         </div>
       </section>
@@ -1555,11 +1720,9 @@
   <!-- ===================================================================== -->
   <!-- TOAST INVERTIDO CLARO (#F1F2EE) CON BOTÓN DESHACER EN LIMA (#BEFD49)  -->
   <!-- ===================================================================== -->
-  <div id="undo-toast" class="undo-toast fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center justify-between gap-3 text-[12px] sm:text-[12.5px] max-w-md w-[92vw] sm:w-auto">
-    <span id="undo-toast-text" class="font-medium tabular-nums"></span>
-    <button id="undo-toast-btn" onclick="undoLastAction()"
-            class="px-3 py-1 rounded-full text-[11.5px] font-bold transition"
-            style="background-color: var(--accent-lime); color: var(--text-on-lime);">
+  <div id="undo-toast" class="undo-toast fixed left-1/2 -translate-x-1/2 z-50 hidden items-center justify-between gap-3 text-[12px] sm:text-[12.5px] sm:rounded-full max-w-md w-[92vw] sm:w-auto">
+    <span id="undo-toast-text" class="font-medium tabular-nums min-w-0 break-words"></span>
+    <button id="undo-toast-btn" onclick="undoLastAction()" class="px-3 py-1.5 rounded-full text-[11.5px] font-bold transition shrink-0" style="background-color: var(--accent-lime); color: var(--text-on-lime);">
       Deshacer
     </button>
   </div>
@@ -1567,14 +1730,14 @@
   <!-- ===================================================================== -->
   <!-- MODAL 1: + NUEVO MOVIMIENTO (PERSISTENTE LOCAL Y COPIA A SHEETS)      -->
   <!-- ===================================================================== -->
-  <div id="new-deal-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bento-card max-w-xl w-full p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto" style="background-color: #1C1816; color: #F3F5F4;">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <div>
+  <div id="new-deal-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+    <div class="bento-card max-w-xl w-full p-4 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto" style="background-color: #1C1816; color: #F3F5F4;">
+      <div class="flex items-start justify-between gap-2 border-b border-white/10 pb-3">
+        <div class="min-w-0">
           <h3 class="text-base font-bold">Nuevo Movimiento Financiero (Persistente Local)</h3>
           <p class="text-[11.5px] text-[#9CA39F]">Se guarda en localStorage resistente al sync de 60s y puedes copiar la fila TSV para Google Sheets</p>
         </div>
-        <button onclick="closeModal('new-deal-modal')" class="text-[#9CA39F] hover:text-white">✕</button>
+        <button onclick="closeModal('new-deal-modal')" class="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#9CA39F] hover:text-white hover:bg-white/5 shrink-0" aria-label="Cerrar">✕</button>
       </div>
 
       <div id="sim-error-msg" class="hidden px-3.5 py-2 rounded-xl bg-[#4D3633] border border-[#F38673]/40 text-xs text-[#F3F5F4]"></div>
@@ -1582,13 +1745,11 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12.5px]">
         <div>
           <label class="overline-label block mb-1">Fecha <span class="text-[#F38673]">*</span></label>
-          <input id="sim-date" type="date" required oninput="syncSimDateToMonth(); renderSimPreview()"
-                 class="w-full px-3 py-2 rounded-xl bg-[#17181A] border border-white/10 text-white font-mono-code" />
+          <input id="sim-date" type="date" required="" oninput="syncSimDateToMonth(); renderSimPreview()" class="w-full px-3 py-2 rounded-xl bg-[#17181A] border border-white/10 text-white font-mono-code">
         </div>
         <div>
           <label class="overline-label block mb-1">Mes (derivado automáticamente)</label>
-          <input id="sim-month" type="text" readonly
-                 class="w-full px-3 py-2 rounded-xl bg-[#17181A]/60 border border-white/10 text-[#BEFD49] font-mono-code font-semibold cursor-not-allowed" />
+          <input id="sim-month" type="text" readonly="" class="w-full px-3 py-2 rounded-xl bg-[#17181A]/60 border border-white/10 text-[#BEFD49] font-mono-code font-semibold cursor-not-allowed">
         </div>
         <div>
           <label class="overline-label block mb-1">Categoría</label>
@@ -1614,17 +1775,16 @@
         </div>
         <div>
           <label class="overline-label block mb-1">Empresa / Contraparte <span class="text-[#F38673]">*</span></label>
-          <input id="sim-cp" type="text" required value="Nordic Enterprise S.A." oninput="renderSimPreview()" class="w-full px-3 py-2 rounded-xl bg-[#17181A] border border-white/10 text-white" />
+          <input id="sim-cp" type="text" required="" value="Nordic Enterprise S.A." oninput="renderSimPreview()" class="w-full px-3 py-2 rounded-xl bg-[#17181A] border border-white/10 text-white">
         </div>
         <div>
           <label class="overline-label block mb-1">Centro de Costo (dinámico)</label>
-          <input id="sim-cc" list="sim-cc-datalist" value="Comercial" placeholder="Escribe o elige un centro..." oninput="renderSimPreview()"
-                 class="w-full px-3 py-2 rounded-xl bg-[#17181A] border border-white/10 text-white" />
+          <input id="sim-cc" list="sim-cc-datalist" value="Comercial" placeholder="Escribe o elige un centro..." oninput="renderSimPreview()" class="w-full px-3 py-2 rounded-xl bg-[#17181A] border border-white/10 text-white">
           <datalist id="sim-cc-datalist"></datalist>
         </div>
         <div>
           <label class="overline-label block mb-1">Monto (USD) <span class="text-[#F38673]">*</span></label>
-          <input id="sim-amount" type="number" min="0.01" step="500" required value="25000" oninput="renderSimPreview()" class="w-full px-3 py-2 rounded-xl bg-[#17181A] border border-white/10 text-white font-mono-code font-bold" />
+          <input id="sim-amount" type="number" min="0.01" step="500" required="" value="25000" oninput="renderSimPreview()" class="w-full px-3 py-2 rounded-xl bg-[#17181A] border border-white/10 text-white font-mono-code font-bold">
         </div>
         <div>
           <label class="overline-label block mb-1">Estado de Auditoría / Conciliación</label>
@@ -1644,18 +1804,18 @@
         </div>
         <div>
           <label class="overline-label block mb-1">Subcategoría / Nota de Auditoría</label>
-          <input id="sim-note" type="text" value="Contrato anual licencias cloud Q4" class="w-full px-3 py-2 rounded-xl bg-[#17181A] border border-white/10 text-white" />
+          <input id="sim-note" type="text" value="Contrato anual licencias cloud Q4" class="w-full px-3 py-2 rounded-xl bg-[#17181A] border border-white/10 text-white">
         </div>
       </div>
 
       <!-- Vista Previa Contable de Partida Doble -->
       <div id="sim-double-entry-preview" class="p-3.5 rounded-xl bg-[#252727] border border-white/10 text-xs space-y-1.5"></div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
-        <button onclick="copySimRowForSheets()" class="btn-ghost-pill">📋 Copiar fila para Google Sheets</button>
-        <div class="flex items-center gap-2">
-          <button onclick="closeModal('new-deal-modal')" class="btn-ghost-pill">Cancelar</button>
-          <button onclick="injectNewMovement()" class="btn-lime">+ Crear movimiento</button>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-white/10">
+        <button onclick="copySimRowForSheets()" class="btn-ghost-pill w-full sm:w-auto justify-center">📋 Copiar fila para Google Sheets</button>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <button onclick="closeModal('new-deal-modal')" class="btn-ghost-pill flex-1 sm:flex-initial justify-center">Cancelar</button>
+          <button onclick="injectNewMovement()" class="btn-lime flex-1 sm:flex-initial justify-center">+ Crear movimiento</button>
         </div>
       </div>
     </div>
@@ -1671,7 +1831,7 @@
           <h3 class="text-base font-bold">Conector y Compartición en Tiempo Real (Google Sheets)</h3>
           <p class="text-[11.5px] text-[#9CA39F]">Sincroniza en vivo y genera un archivo HTML listo para enviar a cualquier persona</p>
         </div>
-        <button onclick="closeModal('sheets-modal')" class="text-[#9CA39F] hover:text-white p-1">✕</button>
+        <button onclick="closeModal('sheets-modal')" class="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#9CA39F] hover:text-white hover:bg-white/5 shrink-0" aria-label="Cerrar">✕</button>
       </div>
 
       <div class="p-3.5 rounded-xl bg-[#334251]/60 border border-[#84BCF9]/25 text-xs space-y-1 text-white/90">
@@ -1682,16 +1842,14 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="sm:col-span-2">
           <label class="overline-label block mb-1.5">URL de Google Sheets</label>
-          <input id="sheet-url-input" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../edit"
-                 class="w-full px-3.5 py-2 rounded-xl bg-[#17181A] border border-white/15 text-white font-mono-code text-xs focus:outline-none focus:border-[#BEFD49]" />
+          <input id="sheet-url-input" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../edit" class="w-full px-3.5 py-2 rounded-xl bg-[#17181A] border border-white/15 text-white font-mono-code text-xs focus:outline-none focus:border-[#BEFD49]">
         </div>
         <div>
           <label class="overline-label block mb-1.5">Frecuencia en vivo</label>
-          <select id="sheet-interval-select" onchange="setSyncIntervalSeconds(this.value)"
-                  class="w-full px-3 py-2 rounded-xl bg-[#17181A] border border-white/15 text-white font-mono-code text-xs focus:outline-none focus:border-[#BEFD49]">
+          <select id="sheet-interval-select" onchange="setSyncIntervalSeconds(this.value)" class="w-full px-3 py-2 rounded-xl bg-[#17181A] border border-white/15 text-white font-mono-code text-xs focus:outline-none focus:border-[#BEFD49]">
             <option value="15">Cada 15s (Tiempo real)</option>
             <option value="30">Cada 30s (Rápido)</option>
-            <option value="60" selected>Cada 60s (Estándar)</option>
+            <option value="60" selected="">Cada 60s (Estándar)</option>
           </select>
         </div>
       </div>
@@ -1713,9 +1871,9 @@
       <!-- Gestión de cambios locales pendientes de subir a Google Sheets -->
       <div id="sheets-local-changes-box" class="p-3 rounded-xl bg-[#252727] border border-white/10 text-xs space-y-2"></div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
-        <button onclick="connectGoogleSheetNow()" class="btn-lime">Guardar y Sincronizar Ahora</button>
-        <button onclick="disconnectGoogleSheet()" class="btn-ghost-pill">Desconectar / Volver a Demo</button>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-white/10">
+        <button onclick="connectGoogleSheetNow()" class="btn-lime w-full sm:w-auto justify-center">Guardar y Sincronizar Ahora</button>
+        <button onclick="disconnectGoogleSheet()" class="btn-ghost-pill w-full sm:w-auto justify-center">Desconectar / Volver a Demo</button>
       </div>
     </div>
   </div>
@@ -1730,7 +1888,7 @@
           <div id="insp-overline" class="overline-label text-[#BEFD49]">AUDITORÍA DE MOVIMIENTO</div>
           <h3 id="insp-title" class="text-lg font-bold mt-0.5"></h3>
         </div>
-        <button onclick="closeModal('inspect-modal')" class="text-[#9CA39F] hover:text-white">✕</button>
+        <button onclick="closeModal('inspect-modal')" class="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#9CA39F] hover:text-white hover:bg-white/5 shrink-0" aria-label="Cerrar">✕</button>
       </div>
       <div id="insp-body" class="space-y-3.5 text-xs"></div>
     </div>
@@ -1743,7 +1901,7 @@
     <div class="bento-card max-w-lg w-full p-5 sm:p-6 space-y-3.5 shadow-2xl text-xs max-h-[90vh] overflow-y-auto" style="background-color: #1C1816; color: #F3F5F4;">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <h3 class="text-base font-bold">Sylva · Gobernanza FP&amp;A TechSolution</h3>
-        <button onclick="closeModal('help-modal')" class="text-[#9CA39F] hover:text-white">✕</button>
+        <button onclick="closeModal('help-modal')" class="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#9CA39F] hover:text-white hover:bg-white/5 shrink-0" aria-label="Cerrar">✕</button>
       </div>
       <p class="text-[#E3E7E8] leading-relaxed">
         <strong>1. Espacios Multi-Entorno:</strong> Alterna sin fricción entre <em>TechSolution Matriz</em> (libro 100% consolidado: $1.20M en ingresos, $108.5K de utilidad neta, $1.50M en activos cuadrados), <em>Comercial &amp; SaaS</em> y <em>Operaciones &amp; TI</em>.
@@ -1759,8 +1917,8 @@
 
   <script>
     const CLEAN_HTML_SNAPSHOT = document.documentElement.outerHTML;
-    const EMBEDDED_SHEET_URL = "";
-    const EMBEDDED_SYNC_INTERVAL = 30;
+    const EMBEDDED_SHEET_URL = "https://docs.google.com/spreadsheets/d/1x34eMSOTejVi8LlgyfEIQ9jdpp0jhcdsWjAPdKsKLwo/edit?gid=202604#gid=202604";
+    const EMBEDDED_SYNC_INTERVAL = 15;
 
     // =========================================================================
     // 1. DATOS EMBEBIDOS (60 MOVIMIENTOS VERIFICADOS x1,000 TECHSOLUTION C.A.)
@@ -2103,21 +2261,30 @@
       return `${d} ${mNames[m] || ''}`;
     }
     function parseNum(raw) {
-      if (typeof raw === 'number') return raw;
+      if (typeof raw === 'number') return isFinite(raw) ? raw : 0;
       if (raw == null) return 0;
       let s = String(raw).trim();
       if (!s) return 0;
+      const hadCurrency = /[$€£¥]|\b(?:US\$|USD|EUR|VES|BS\.?)(?=\s|[\d(-])/i.test(s);
       let neg = false;
-      if (s.startsWith('(') && s.endsWith(')')) { neg = true; s = s.slice(1, -1); }
-      s = s.replace(/[$€£¥\s%]/g, '');
+      if (s.startsWith('(') && s.endsWith(')')) { neg = true; s = s.slice(1, -1).trim(); }
+      s = s.replace(/(?:US\$|USD|EUR|VES|BS\.?)/gi, '').replace(/[$€£¥\s%]/g, '');
       if (s.startsWith('-')) { neg = true; s = s.slice(1); }
       const lc = s.lastIndexOf(','), ld = s.lastIndexOf('.');
+      const dotCount = (s.match(/\./g) || []).length;
+      const commaCount = (s.match(/,/g) || []).length;
       if (lc > -1 && ld > -1) {
         if (lc > ld) s = s.replace(/\./g, '').replace(',', '.');
         else s = s.replace(/,/g, '');
+      } else if (dotCount > 1) {
+        s = s.replace(/\./g, '');
+      } else if (commaCount > 1) {
+        s = s.replace(/,/g, '');
       } else if (lc > -1) {
-        if (s.slice(lc + 1).length === 3) s = s.replace(/,/g, '');
+        if (s.slice(lc + 1).length === 3 && s.slice(0, lc) !== '0') s = s.replace(/,/g, '');
         else s = s.replace(',', '.');
+      } else if (ld > -1 && hadCurrency && s.slice(ld + 1).length === 3 && s.slice(0, ld) !== '0') {
+        s = s.replace(/\./g, '');
       }
       const v = parseFloat(s);
       return isNaN(v) ? 0 : (neg ? -v : v);
@@ -2903,7 +3070,7 @@
         return y && y < activeYear;
       });
       const allMovs = STATE.movements.filter(m => {
-        const y = m.mes ? m.mes.slice(0, 4) : activeYear;
+        const y = m.mes ? m.mes.slice(0, 4) : '';
         return y === activeYear;
       });
 
@@ -2950,14 +3117,54 @@
 
       const budgetForYear = STATE.budget.filter(b => normMonth(b[0], '').startsWith(activeYear + '-'));
       const activeBudget = budgetForYear.length ? budgetForYear : STATE.budget;
-      const bSum = (cat, idx) => activeBudget.filter(b => b[1] === cat).reduce((a, b) => a + parseNum(b[idx]), 0);
+      function budgetRowValue(row, idx) {
+        const direct = parseNum(row[idx]);
+        if (idx === 2) return direct;
+        if (direct !== 0 || (row[idx] != null && String(row[idx]).trim() !== '')) return direct;
+        const baseVal = parseNum(row[2]);
+        const factorIdx = idx === 5 ? 3 : (idx === 6 ? 4 : -1);
+        const factor = factorIdx > -1 ? parseNum(row[factorIdx]) : 0;
+        return factor !== 0 ? baseVal * factor : baseVal;
+      }
       function calcScenario(idx) {
-        const v = bSum('Ventas Netas', idx), c = bSum('Costo de Ventas', idx), ub = v - c;
-        const p = bSum('Gastos de Personal', idx), ad = bSum('Gastos Administrativos', idx), mk = bSum('Marketing y Ventas', idx), dp = bSum('Depreciación', idx);
-        const opCash = p + ad + mk, ebitda = ub - opCash, op = opCash + dp, eb = ub - op;
-        const fn = bSum('Gastos Financieros', idx), uai = eb - fn;
-        const tx = Math.max(0, uai * 0.30), ni = uai - tx;
-        return { ventas: v, cogs: c, ub, pers: p, admin: ad, mkt: mk, otherOpex: 0, opexCash: opCash, ebitda, depr: dp, opex: op, ebit: eb, finIncome: 0, finExpense: fn, fin: fn, uai, tax: tx, net: ni };
+        const p = {
+          ventas: 0, cogs: 0, ub: 0,
+          pers: 0, admin: 0, mkt: 0, otherOpex: 0,
+          opexCash: 0, ebitda: 0, depr: 0, opex: 0,
+          ebit: 0, finIncome: 0, finExpense: 0, fin: 0,
+          uai: 0, tax: 0, net: 0, hasBudgetTax: false
+        };
+        activeBudget.forEach(row => {
+          const cat = String(row[1] || '').trim();
+          if (!cat || /^(total|subtotal|resumen)/i.test(cat)) return;
+          const val = budgetRowValue(row, idx);
+          const cls = classifyMovementAccounting({ bloque: 'P&L', categoria: cat, subcategoria: '', formaPago: 'Banco', monto: val });
+          if (cls.scope !== 'pnl') return;
+          switch (cls.pnlGroup) {
+            case 'revenue':     p.ventas += val; break;
+            case 'cogs':        p.cogs += val; break;
+            case 'opex_pers':   p.pers += val; break;
+            case 'opex_admin':  p.admin += val; break;
+            case 'opex_mkt':    p.mkt += val; break;
+            case 'opex_other':  p.otherOpex += val; break;
+            case 'da':          p.depr += val; break;
+            case 'fin_income':  p.finIncome += val; break;
+            case 'fin_expense': p.finExpense += val; break;
+            case 'tax':         p.tax += val; p.hasBudgetTax = true; break;
+          }
+        });
+        p.ub = p.ventas - p.cogs;
+        p.opexCash = p.pers + p.admin + p.mkt + p.otherOpex;
+        p.ebitda = p.ub - p.opexCash;
+        p.opex = p.opexCash + p.depr;
+        p.ebit = p.ebitda - p.depr;
+        p.fin = p.finExpense - p.finIncome;
+        p.uai = p.ebit - p.fin;
+        if (!p.hasBudgetTax) {
+          p.tax = Math.max(0, p.uai * 0.30);
+        }
+        p.net = p.uai - p.tax;
+        return p;
       }
       const scBase = calcScenario(2), scOpt = calcScenario(5), scPes = calcScenario(6);
 
@@ -3148,7 +3355,7 @@
       // Acciones Contextuales de la Barra Superior (compactas en móvil, completas en desktop)
       const actBox = document.getElementById('topbar-contextual-actions');
       const shareBtn = `<button onclick="openSheetsModal()" class="btn-ghost-pill !py-1.5 !px-2.5 hidden md:inline-flex" title="Enviar dashboard en tiempo real">📤 <span class="hidden lg:inline">Compartir</span></button>`;
-      const newMovBtn = `<button onclick="openNewMovementModal()" class="btn-lime !py-1.5 !px-3 sm:!px-3.5">+ <span class="hidden sm:inline">Nuevo movimiento</span><span class="sm:hidden">Nuevo</span></button>`;
+      const newMovBtn = `<button onclick="openNewMovementModal()" class="btn-lime !py-1.5 !px-2.5 sm:!px-3.5" aria-label="Nuevo movimiento">+<span class="hidden sm:inline"> Nuevo movimiento</span><span class="xxs-hide sm:hidden"> Nuevo</span></button>`;
       if (STATE.view === 'overview') {
         actBox.innerHTML = `${shareBtn}${newMovBtn}`;
       } else if (STATE.view === 'reports') {
@@ -3272,9 +3479,17 @@
       const maxBar = Math.max(...monthData.map(d => Math.max(d.val, d.target)), refLineVal * 1.15, 1);
       const targetPct = Math.min(92, Math.max(12, Math.round((refLineVal / maxBar) * 100)));
       document.getElementById('ov-target-line').style.bottom = targetPct + '%';
-      const focusLbl = monthData.find(d => d.key === STATE.focusMonth)?.lbl || 'Mes';
+      const focusObj = monthData.find(d => d.key === STATE.focusMonth) || monthData[monthData.length - 1];
+      const focusLbl = focusObj?.lbl || 'Mes';
       document.getElementById('ov-target-legend').textContent = `Meta ${focusLbl}: ${fmtCompact(refLineVal)}`;
       document.getElementById('ov-target-tag').textContent = `Presup. ${focusLbl}: ${fmtCompact(refLineVal)}`;
+      const ovFocusDetail = document.getElementById('ov-focus-detail');
+      if (ovFocusDetail && focusObj) {
+        const fDiff = focusObj.val - focusObj.target;
+        const fPct = focusObj.target > 0 ? fDiff / focusObj.target : 0;
+        const fFav = isOps ? fDiff <= 0 : fDiff >= 0;
+        ovFocusDetail.innerHTML = `<strong class="text-[#BEFD49]">Foco ${esc(focusObj.lbl)} ${esc(yr)}:</strong> ${isOps ? 'OPEX' : 'Ventas'} <strong>${fmtFullUSD(focusObj.val)}</strong> vs Presup. ${fmtFullUSD(focusObj.target)} <span class="${fFav ? 'text-[#BEFD49]' : 'text-[#F38673]'}">(${fDiff >= 0 ? '+' : ''}${fmtFullUSD(fDiff)} · ${fmtPct(fPct, 1)})</span>`;
+      }
 
       document.getElementById('ov-bars-grid').innerHTML = monthData.map(d => {
         const hPx = d.val > 0 ? Math.max(8, Math.round((d.val / maxBar) * 140)) : 4;
@@ -3504,7 +3719,9 @@
       }).join('');
 
       const boardEl = document.getElementById('pl-subview-board');
-      boardEl.innerHTML = stages.map(st => {
+      boardEl.innerHTML = stages.map((st, stageIdx) => {
+        const prevSt = stageIdx > 0 ? stages[stageIdx - 1] : null;
+        const nextSt = stageIdx < stages.length - 1 ? stages[stageIdx + 1] : null;
         const allInCol = filtered.filter(x => x[field] === st.code);
         const colSum = allInCol.reduce((a, b) => a + Math.abs(b.monto), 0);
         const colPct = totalFilteredAmt > 0 ? colSum / totalFilteredAmt : 0;
@@ -3552,14 +3769,15 @@
                       </span>
                       ${localBadge}
                     </div>
-                    <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-white/[0.06] text-[11px]" style="color: var(--text-muted);">
-                      <div class="flex items-center gap-1.5 truncate">
+                    <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-white/[0.06] text-[11px]" style="color: var(--text-muted);">
+                      <div class="flex items-center gap-1.5 min-w-0 truncate">
                         <span class="w-4 h-4 rounded-full text-[8.5px] font-bold flex items-center justify-center text-[#141513] shrink-0" style="background:${meta.color};">${esc(meta.code)}</span>
                         <span class="truncate">${esc(item.cc)} · ${esc(item.id)}</span>
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0 font-mono-code text-[10.5px]">
                         <span>${shortDate(item.venc || item.fecha)}</span>
-                        <span class="w-2 h-2 rounded-full" style="background:${st.color};"></span>
+                        ${prevSt ? `<button type="button" class="kanban-step-btn" title="Mover a ${esc(prevSt.label)}" aria-label="Mover a ${esc(prevSt.label)}" onclick="event.stopPropagation(); moveCardToStage('${escJsAttr(item.id)}','${escJsAttr(prevSt.code)}','${dim}')">←</button>` : ''}
+                        ${nextSt ? `<button type="button" class="kanban-step-btn" title="Mover a ${esc(nextSt.label)}" aria-label="Mover a ${esc(nextSt.label)}" onclick="event.stopPropagation(); moveCardToStage('${escJsAttr(item.id)}','${escJsAttr(nextSt.code)}','${dim}')">→</button>` : ''}
                       </div>
                     </div>
                   </div>`;
@@ -3864,9 +4082,18 @@
 
       const focusRow = rows.find(r => r.key === STATE.reportFocusKey);
       document.getElementById('rep-focus-badge').textContent = `Foco: ${focusRow ? focusRow.label : 'Todos'}`;
+      const repBarsEl = document.getElementById('rep-bars-container');
+      if (repBarsEl) {
+        repBarsEl.className = `${rows.length > 6 ? 'min-w-[520px] md:min-w-0' : 'min-w-0'} pt-3 pb-2 flex items-end gap-2 sm:gap-3 border-b`;
+      }
+      const repFocusDetail = document.getElementById('rep-focus-detail');
+      if (repFocusDetail && focusRow) {
+        const fDisp = isPct ? focusRow.value.toFixed(1) + '%' : fmtFullUSD(focusRow.value, 2);
+        repFocusDetail.innerHTML = `<strong class="text-[#BEFD49]">${esc(focusRow.label)}:</strong> ${fDisp} · ${focusRow.count} movs · Conciliado ${fmtCompact(focusRow.concAmt)} · Riesgo <span class="${focusRow.riskAmt > 0 ? 'text-[#F38673]' : 'text-[#BEFD49]'}">${fmtCompact(focusRow.riskAmt)}</span>`;
+      }
 
       const maxVal = Math.max(...rows.map(r => Math.abs(r.value)), 1);
-      document.getElementById('rep-bars-container').innerHTML = rows.map(r => {
+      repBarsEl.innerHTML = rows.map(r => {
         const absVal = Math.abs(r.value);
         const hPx = absVal > 0 ? Math.max(8, Math.round((absVal / maxVal) * 156)) : 4;
         const active = r.key === STATE.reportFocusKey;
@@ -4037,16 +4264,18 @@
                       ? 'border-left: 3px solid #84BCF9;'
                       : 'border-left: 3px solid rgba(190, 253, 73, 0.45);'));
             return `
-            <div onclick="openInspectModal('${escJsAttr(m.id)}')" class="flex flex-wrap sm:flex-row items-center justify-between gap-2 p-2.5 rounded-xl ${inRisk ? 'bg-black/30' : 'bg-black/20'} hover:bg-black/35 cursor-pointer text-xs" style="${leftBorder}">
-              <div class="min-w-0 flex-1 truncate">
+            <div onclick="openInspectModal('${escJsAttr(m.id)}')" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl ${inRisk ? 'bg-black/30' : 'bg-black/20'} hover:bg-black/35 cursor-pointer text-xs" style="${leftBorder}">
+              <div class="min-w-0 w-full sm:w-auto sm:flex-1 truncate">
                 <span class="font-mono-code text-[#BEFD49] mr-2">${esc(m.id)}</span>
                 <span class="font-semibold text-white">${esc(m.categoria)}</span>
                 <span class="text-white/65"> · ${esc(m.notas)}</span>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                ${auditBadge(m.estadoAuditoria)}
-                ${treasuryBadge(m.estadoTesoreria)}
-                <span class="font-semibold tabular-nums text-white text-right whitespace-nowrap" style="min-width: 76px;">${fmtFullUSD(m.monto)}</span>
+              <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${auditBadge(m.estadoAuditoria)}
+                  ${treasuryBadge(m.estadoTesoreria)}
+                </div>
+                <span class="font-semibold tabular-nums text-white text-right whitespace-nowrap">${fmtFullUSD(m.monto)}</span>
               </div>
             </div>`;
           }).join('')}
@@ -4176,13 +4405,14 @@
         ? 'font-mono-code text-xs px-3 py-1.5 rounded-full bg-[#3A3E25] text-[#BEFD49] border border-[#BEFD49]/30 font-semibold'
         : 'font-mono-code text-xs px-3 py-1.5 rounded-full bg-[#4D3633] text-[#F38673] border border-[#F38673]/40 font-semibold';
 
+      const effTaxRate = rl.uai > 0 ? rl.tax / rl.uai : 0;
       const pnlSummaryCards = document.getElementById('st-pnl-summary-cards');
       if (pnlSummaryCards) {
         pnlSummaryCards.innerHTML = [
           ['Ventas Netas', fmtCompact(rl.ventas), `Presup. Base: ${fmtCompact(scB.ventas)}`, '#84BCF9'],
           ['Margen Bruto', fmtCompact(rl.ub), `${fmtPct(rt.gm, 2)} s/ ventas · COGS ${fmtCompact(rl.cogs)}`, '#BEFD49'],
-          ['EBITDA / EBIT', `${fmtCompact(rl.ebitda)} / ${fmtCompact(rl.ebit)}`, `OPEX puro ${fmtCompact(rl.opex)} (D&A ${fmtCompact(rl.depr)})`, '#F6BD60'],
-          ['Utilidad Neta', fmtCompact(rl.net), `Margen neto ${fmtPct(rt.nm, 2)} · Imp. ${fmtCompact(rl.tax)}`, rl.net >= 0 ? '#BEFD49' : '#F38673']
+          ['EBITDA / EBIT', `${fmtCompact(rl.ebitda)} / ${fmtCompact(rl.ebit)}`, `OPEX Cash ${fmtCompact(rl.opexCash)} · D&A ${fmtCompact(rl.depr)} (Total OPEX ${fmtCompact(rl.opex)})`, '#F6BD60'],
+          ['Utilidad Neta', fmtCompact(rl.net), `Margen neto ${fmtPct(rt.nm, 2)} · Imp. ${fmtCompact(rl.tax)} (${fmtPct(effTaxRate, 1)} s/ EBT)`, rl.net >= 0 ? '#BEFD49' : '#F38673']
         ].map(([lbl, val, sub, col]) => `
           <div class="bento-card p-4">
             <div class="overline-label">${lbl}</div>
@@ -4195,10 +4425,13 @@
       if (pnlTitle) pnlTitle.textContent = `Estado de Resultados Integral (P&L · ${yr})`;
       const pnlRealTh = document.getElementById('st-pnl-real-th');
       if (pnlRealTh) pnlRealTh.textContent = `Real ${yr}`;
-      const optDeltaPct = rl.net ? ((scO.net - rl.net) / Math.abs(rl.net)) * 100 : 0;
+      const optDeltaPct = scB.net ? ((scO.net - scB.net) / Math.abs(scB.net)) * 100 : 0;
       const optBadge = document.getElementById('st-pnl-opt-badge');
       if (optBadge) {
-        optBadge.textContent = `Escenario Optimista: ${fmtFullUSD(scO.net)} (${optDeltaPct >= 0 ? '+' : ''}${optDeltaPct.toFixed(1)}%)`;
+        optBadge.textContent = `Escenario Optimista: ${fmtFullUSD(scO.net)} (${optDeltaPct >= 0 ? '+' : ''}${optDeltaPct.toFixed(1)}% vs Base)`;
+        optBadge.className = optDeltaPct >= 0
+          ? 'font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[#3A3E25] text-[#BEFD49]'
+          : 'font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[#4D3633] text-[#F38673]';
       }
 
       const pnlLines = [
@@ -4209,22 +4442,25 @@
         ['Gastos Administrativos', rl.admin, scB.admin, scO.admin, scP.admin, 'n', true],
         ['Marketing y Ventas', rl.mkt, scB.mkt, scO.mkt, scP.mkt, 'n', true]
       ];
-      if (rl.otherOpex !== 0) {
-        pnlLines.push(['Otros Gastos Operativos', rl.otherOpex, 0, 0, 0, 'n', true]);
+      if (rl.otherOpex !== 0 || scB.otherOpex !== 0) {
+        pnlLines.push(['Otros Gastos Operativos', rl.otherOpex, scB.otherOpex, scO.otherOpex, scP.otherOpex, 'n', true]);
       }
       pnlLines.push(
+        ['(-) Total OPEX Cash (sin D&A)', rl.opexCash, scB.opexCash, scO.opexCash, scP.opexCash, 'sub', true],
         ['(=) EBITDA (Antes de D&A)', rl.ebitda, scB.ebitda, scO.ebitda, scP.ebitda, 'sub', false],
         ['(-) Depreciación y Amortización', rl.depr, scB.depr, scO.depr, scP.depr, 'n', true],
-        ['Total Gastos Operativos (OPEX Puro)', rl.opex, scB.opex, scO.opex, scP.opex, 'sub', true],
         ['(=) Utilidad Operativa (EBIT)', rl.ebit, scB.ebit, scO.ebit, scP.ebit, 'sub', false]
       );
-      if (rl.finIncome !== 0) {
-        pnlLines.push(['(+) Ingresos Financieros / Extraordinarios', rl.finIncome, 0, 0, 0, 'n', false]);
+      if (rl.finIncome !== 0 || scB.finIncome !== 0) {
+        pnlLines.push(['(+) Ingresos Financieros / Extraordinarios', rl.finIncome, scB.finIncome, scO.finIncome, scP.finIncome, 'n', false]);
       }
+      const taxLabel = scB.hasBudgetTax
+        ? '(-) Impuestos'
+        : `(-) Impuestos (Real ${fmtPct(effTaxRate, 1)} · Esc. est. 30%)`;
       pnlLines.push(
         ['(-) Gastos Financieros', rl.finExpense, scB.finExpense, scO.finExpense, scP.finExpense, 'n', true],
         ['(=) Utilidad antes de Impuestos (EBT / UAI)', rl.uai, scB.uai, scO.uai, scP.uai, 'sub', false],
-        ['(-) Impuestos', rl.tax, scB.tax, scO.tax, scP.tax, 'n', true],
+        [taxLabel, rl.tax, scB.tax, scO.tax, scP.tax, 'n', true],
         ['(=) Utilidad Neta', rl.net, scB.net, scO.net, scP.net, 'tot', false]
       );
 
@@ -4258,7 +4494,7 @@
               ${cfOk ? '✓ Conciliado con Efectivo y Bancos ($0.00)' : `✕ Diferencia Caja: ${fmtFullUSD(cf.cfDiff)}`}
             </span>
           </div>
-          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
             <div class="p-3 rounded-xl border" style="background: var(--bg-card-elevated); border-color: var(--border-subtle);">
               <div class="overline-label">Flujo Operativo</div>
               <div class="text-base font-bold tabular-nums mt-1 ${cf.operatingNet >= 0 ? 'text-[#BEFD49]' : 'text-[#F38673]'}">${cf.operatingNet >= 0 ? '+' : ''}${fmtFullUSD(cf.operatingNet)}</div>
@@ -4318,7 +4554,7 @@
 
       const cards = [
         ['Margen Bruto', fmtPct(rt.gm, 2), `Bruta ${fmtCompact(rl.ub)} · COGS ${fmtCompact(rl.cogs)}`],
-        ['Margen EBITDA', fmtPct(rt.ebitdaMargin, 2), `EBITDA ${fmtCompact(rl.ebitda)} · OPEX ${fmtCompact(rl.opex)}`],
+        ['Margen EBITDA', fmtPct(rt.ebitdaMargin, 2), `EBITDA ${fmtCompact(rl.ebitda)} · OPEX Cash ${fmtCompact(rl.opexCash)}`],
         ['Margen Operativo (EBIT)', fmtPct(rt.om, 2), `EBIT ${fmtCompact(rl.ebit)}`],
         ['Margen Neto', fmtPct(rt.nm, 2), `Neta ${fmtCompact(rl.net)} · Imp. ${fmtCompact(rl.tax)}`],
         ['ROA / ROE (Consolidado)', `${fmtPct(rt.roa, 1)} / ${fmtPct(rt.roe, 1)}`, `Activos ${fmtCompact(b.totAssets)} · Pat. ${fmtCompact(b.totEq)}`],
@@ -4341,16 +4577,20 @@
               <div class="overline-label !text-[#BEFD49]">MODELO FP&amp;A · PUNTO DE EQUILIBRIO (BREAK-EVEN)</div>
               <h2 class="card-title mt-0.5">Estructura Fija vs. Variable y Umbrales Operativo (EBIT) y Financiero (EBT)</h2>
             </div>
-            <div class="flex flex-wrap items-center gap-3 text-[11.5px]">
-              <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border" style="background: var(--bg-pill-dark); border-color: var(--border-subtle);">
+            <div class="flex flex-wrap items-center gap-2.5 text-[11.5px] w-full sm:w-auto">
+              <label class="inline-flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border w-full sm:w-auto" style="background: var(--bg-pill-dark); border-color: var(--border-subtle);">
                 <span style="color: var(--text-muted);">COGS variable:</span>
-                <input type="range" min="0" max="100" step="5" value="${be.cogsVarPct}" onchange="setBreakEvenAssumption('cogsVar', this.value)" class="w-20 accent-[#BEFD49]" />
-                <span class="font-mono-code font-bold text-[#BEFD49] w-9 text-right">${be.cogsVarPct}%</span>
+                <div class="inline-flex items-center gap-2">
+                  <input type="range" min="0" max="100" step="5" value="${be.cogsVarPct}" onchange="setBreakEvenAssumption('cogsVar', this.value)" class="w-20 accent-[#BEFD49]" />
+                  <span class="font-mono-code font-bold text-[#BEFD49] w-9 text-right">${be.cogsVarPct}%</span>
+                </div>
               </label>
-              <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border" style="background: var(--bg-pill-dark); border-color: var(--border-subtle);">
+              <label class="inline-flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border w-full sm:w-auto" style="background: var(--bg-pill-dark); border-color: var(--border-subtle);">
                 <span style="color: var(--text-muted);">Marketing variable:</span>
-                <input type="range" min="0" max="100" step="5" value="${be.mktVarPct}" onchange="setBreakEvenAssumption('mktVar', this.value)" class="w-20 accent-[#84BCF9]" />
-                <span class="font-mono-code font-bold text-[#84BCF9] w-9 text-right">${be.mktVarPct}%</span>
+                <div class="inline-flex items-center gap-2">
+                  <input type="range" min="0" max="100" step="5" value="${be.mktVarPct}" onchange="setBreakEvenAssumption('mktVar', this.value)" class="w-20 accent-[#84BCF9]" />
+                  <span class="font-mono-code font-bold text-[#84BCF9] w-9 text-right">${be.mktVarPct}%</span>
+                </div>
               </label>
             </div>
           </div>
@@ -4468,16 +4708,16 @@
       document.getElementById('insp-overline').textContent = `${m.id} · ${m.bloque === 'P&L' ? 'EERR' : m.bloque} · ${m.cc}`;
       document.getElementById('insp-title').textContent = `${m.subcategoria || m.categoria} — ${fmtFullUSD(m.monto)}`;
       document.getElementById('insp-body').innerHTML = `
-        <div class="p-3.5 rounded-xl bg-[#252727] border border-white/10 space-y-1.5">
-          <div class="flex justify-between"><span class="text-[#9CA39F]">Contraparte:</span><strong class="text-white">${esc(m.contraparte)}</strong></div>
-          <div class="flex justify-between"><span class="text-[#9CA39F]">Categoría / Método:</span><strong>${esc(m.categoria)} · ${esc(m.formaPago)}</strong></div>
-          <div class="flex justify-between"><span class="text-[#9CA39F]">Fecha / Vencimiento:</span><strong class="font-mono-code">${esc(m.fecha)} / ${esc(m.venc || '—')}</strong></div>
-          <div class="flex justify-between"><span class="text-[#9CA39F]">Conciliación / Auditoría:</span><strong class="text-[#BEFD49]">${esc(m.estadoAuditoria)}</strong></div>
-          <div class="flex justify-between"><span class="text-[#9CA39F]">Cobranza / Pago (Tesorería):</span><strong class="text-[#84BCF9]">${esc(m.estadoTesoreria)}</strong></div>
+        <div class="p-3.5 rounded-xl bg-[#252727] border border-white/10 space-y-2">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"><span class="text-[#9CA39F] shrink-0">Contraparte:</span><strong class="text-white text-right break-words min-w-0">${esc(m.contraparte)}</strong></div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"><span class="text-[#9CA39F] shrink-0">Categoría / Método:</span><strong class="text-right break-words min-w-0">${esc(m.categoria)} · ${esc(m.formaPago)}</strong></div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"><span class="text-[#9CA39F] shrink-0">Fecha / Vencimiento:</span><strong class="font-mono-code text-right">${esc(m.fecha)} / ${esc(m.venc || '—')}</strong></div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"><span class="text-[#9CA39F] shrink-0">Conciliación / Auditoría:</span><strong class="text-[#BEFD49] text-right">${esc(m.estadoAuditoria)}</strong></div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"><span class="text-[#9CA39F] shrink-0">Cobranza / Pago (Tesorería):</span><strong class="text-[#84BCF9] text-right">${esc(m.estadoTesoreria)}</strong></div>
         </div>
         <div class="p-3.5 rounded-xl bg-[#334251]/45 border border-[#84BCF9]/25">
           <div class="overline-label !text-[#84BCF9] mb-1">IMPACTO CONTABLE (PARTIDA DOBLE)</div>
-          <div class="font-mono-code text-[11.5px] text-white/90">${doubleEntryText(m)}</div>
+          <div class="font-mono-code text-[11.5px] text-white/90 break-words whitespace-normal">${doubleEntryText(m)}</div>
         </div>
         <div class="p-3 rounded-xl bg-[#17181A] border border-white/10 text-[#E3E7E8]">
           <span class="text-[#9CA39F]">Nota de Auditoría:</span> "${esc(m.notas || 'Sin observaciones adicionales.')}"
@@ -4594,11 +4834,11 @@
       if (!box || !STATE.model) return;
       const d = buildDraftMovement();
       box.innerHTML = `
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
           <span class="overline-label !text-[#BEFD49]">VISTA PREVIA PARTIDA DOBLE (${d.id})</span>
           <span class="font-mono-code text-[11px] text-[#C7F964]">✓ Ecuación patrimonial cuadrada ($0.00)</span>
         </div>
-        <div class="font-mono-code text-[11.5px] text-white">${doubleEntryText(d)}</div>`;
+        <div class="font-mono-code text-[11.5px] text-white break-words whitespace-normal">${doubleEntryText(d)}</div>`;
     }
 
     function openNewMovementModal() {
@@ -4778,13 +5018,19 @@
           fetchSheetTab(docId, 'Presupuesto_Mensual')
         ]);
         const colMap = buildMovementColumnMap(rMov._headers || []);
+        const isSummaryRow = (val) => /^(id_mov|cuenta|mes|total|subtotal|resumen|suma|gran total)\b/i.test(String(val || '').trim());
         const remoteMovs = rMov
-          .filter(r => r[0] && String(r[0]).trim() && String(r[0]).trim() !== 'ID_Mov')
-          .map(r => rowToMov(r, colMap));
+          .filter(r => {
+            const c0 = String(r[0] || '').trim();
+            const c4 = String(r[4] || '').trim();
+            return c0 && !isSummaryRow(c0) && !isSummaryRow(c4);
+          })
+          .map(r => rowToMov(r, colMap))
+          .filter(m => m.mes && m.categoria);
         if (!remoteMovs.length) throw new Error('La pestaña Movimientos devolvió 0 filas válidas.');
 
-        const op = rOpen.filter(r => r[0] && String(r[0]).trim() !== 'Cuenta');
-        const bd = rBud.filter(r => r[0] && String(r[0]).trim() !== 'Mes');
+        const op = rOpen.filter(r => r[0] && !isSummaryRow(r[0]));
+        const bd = rBud.filter(r => r[0] && !isSummaryRow(r[0]) && !isSummaryRow(r[1]));
 
         const nextFp = computeDatasetFingerprint(remoteMovs, op, bd);
         const hadPrevFp = !!STATE.lastRemoteFingerprint;
@@ -4802,7 +5048,7 @@
 
         document.getElementById('top-live-led').className = 'w-2 h-2 rounded-full bg-[#BEFD49] led-pulse shrink-0';
         document.getElementById('sb-live-dot').className = 'w-2 h-2 rounded-full bg-[#BEFD49] led-pulse shrink-0';
-        if (lblEl) lblEl.textContent = `Vivo · ${STATE.countdown}s`;
+        if (lblEl) lblEl.innerHTML = `<span class="xs-hide">Vivo · </span>${STATE.countdown}s`;
         document.getElementById('sync-error-bar').classList.add('hidden');
 
         const localStats = getPendingLocalStats();
@@ -4973,7 +5219,11 @@
     function toggleMobileDrawer(open) {
       document.getElementById('sylva-sidebar').classList.toggle('-translate-x-full', !open);
       document.getElementById('mobile-backdrop').classList.toggle('hidden', !open);
+      document.body.classList.toggle('drawer-open', !!open);
     }
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1024) toggleMobileDrawer(false);
+    });
 
     function toggleThemeMode() {
       STATE.darkMode = !STATE.darkMode;
@@ -5048,6 +5298,7 @@
         else document.getElementById('global-search').focus();
       } else if (e.key === 'Escape') {
         ['new-deal-modal','sheets-modal','inspect-modal','help-modal'].forEach(closeModal);
+        toggleMobileDrawer(false);
       }
     });
 
@@ -5132,11 +5383,9 @@
           }
           if (STATE.isLive) {
             const lbl = document.getElementById('top-live-label');
-            if (lbl) lbl.textContent = `Vivo · ${STATE.countdown}s`;
+            if (lbl) lbl.innerHTML = `<span class="xs-hide">Vivo · </span>${STATE.countdown}s`;
           }
         }
       }, 1000);
     })();
-  </script>
-</body>
-</html>
+  </script></body></html>
